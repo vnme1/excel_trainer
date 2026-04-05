@@ -1,7 +1,5 @@
 package com.trainer.excel_trainer.controller;
 
-import com.fasterxml.jackson.core.type.TypeReference;
-import com.fasterxml.jackson.databind.ObjectMapper;
 import com.trainer.excel_trainer.dto.ProblemResponse;
 import com.trainer.excel_trainer.dto.ScoreResponse;
 import com.trainer.excel_trainer.dto.SubmitRequest;
@@ -25,8 +23,7 @@ import java.util.regex.Pattern;
 public class ProblemController {
 
     private final ExcelScoringService scoringService;
-    private final ProblemRepository problemRepository;
-    private final ObjectMapper objectMapper;
+    private final ProblemRepository   problemRepository;
 
     /** GET /api/problems — 전체 문제 목록 (정답 미포함) */
     @GetMapping
@@ -66,7 +63,6 @@ public class ProblemController {
 
     // ─── Helper ──────────────────────────────────────────────────────────────
 
-    /** 지문에서 정답 셀 위치 추출. 예: "F2 셀에 구하시오" → "F2" */
     private static final Pattern ANSWER_CELL_RE =
             Pattern.compile("([A-Z]\\d{1,3})\\s*셀에");
 
@@ -76,22 +72,21 @@ public class ProblemController {
         return m.find() ? m.group(1) : null;
     }
 
+    /**
+     * Problem → ProblemResponse 변환.
+     * rawData는 CellDataConverter가 이미 List<Map>으로 변환해 놓았으므로
+     * objectMapper.readValue 호출 없이 바로 사용한다.
+     */
     private ProblemResponse toResponse(Problem p, int total) {
-        try {
-            List<Map<String, Object>> rawData = objectMapper.readValue(
-                    p.getRawData(), new TypeReference<>() {});
-            return ProblemResponse.builder()
-                    .id(p.getId())
-                    .title(p.getTitle())
-                    .description(p.getDescription())
-                    .rawData(rawData)
-                    .difficulty(p.getDifficulty())
-                    .category(p.getCategory())
-                    .totalProblems(total)
-                    .answerCell(extractAnswerCell(p.getDescription()))
-                    .build();
-        } catch (Exception e) {
-            throw new IllegalStateException("rawData 역직렬화 실패: " + p.getId(), e);
-        }
+        return ProblemResponse.builder()
+                .id(p.getId())
+                .title(p.getTitle())
+                .description(p.getDescription())
+                .rawData(p.getRawData())       // 이미 List<Map<String, Object>>
+                .difficulty(p.getDifficulty())
+                .category(p.getCategory())
+                .totalProblems(total)
+                .answerCell(extractAnswerCell(p.getDescription()))
+                .build();
     }
 }

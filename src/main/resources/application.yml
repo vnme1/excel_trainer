@@ -1,0 +1,56 @@
+spring:
+  application:
+    name: excel-trainer
+
+  # .env 파일을 properties 형식으로 로드 (Spring Boot 2.4+)
+  config:
+    import: optional:file:.env[.properties]
+
+  datasource:
+    # DB_URL 미설정 → H2 인메모리 (로컬 개발 기본값)
+    url:      ${DB_URL:jdbc:h2:mem:excel_trainer;DB_CLOSE_DELAY=-1;MODE=MySQL}
+    username: ${DB_USERNAME:sa}
+    password: ${DB_PASSWORD:}
+    # DB_DRIVER를 env로 교체하면 MySQL/PostgreSQL 전환 가능
+    driver-class-name: ${DB_DRIVER:org.h2.Driver}
+
+  jpa:
+    database-platform: ${JPA_DIALECT:org.hibernate.dialect.H2Dialect}
+    hibernate:
+      ddl-auto: ${DDL_AUTO:create-drop}
+    show-sql: ${SHOW_SQL:true}
+    properties:
+      hibernate:
+        jdbc.batch_size: 50
+        order_inserts:   true
+        order_updates:   true
+
+  h2:
+    console:
+      # H2 콘솔은 H2 드라이버를 쓸 때만 활성화 (운영 환경에서 DB_DRIVER를 바꾸면 자동 비활성화)
+      enabled: ${H2_CONSOLE:true}
+      path:    /h2-console
+
+server:
+  port: ${SERVER_PORT:8080}
+
+app:
+  allowed-origins: ${ALLOWED_ORIGINS:http://localhost:5173}
+
+  jwt:
+    secret:        ${JWT_SECRET:local-dev-secret-change-in-production}
+    expiration-ms: ${JWT_EXPIRATION_MS:86400000}
+
+  rate-limit:
+    capacity:        ${RATE_LIMIT_CAPACITY:60}
+    refill-tokens:   ${RATE_LIMIT_REFILL_TOKENS:60}
+    refill-seconds:  ${RATE_LIMIT_REFILL_SECONDS:60}
+
+  admin:
+    username: ${ADMIN_USERNAME:admin}
+    # 빈 값 허용: AdminInitializer가 blank이면 관리자 생성을 건너뜀
+    password: ${ADMIN_PASSWORD:}
+
+  anthropic:
+    api-key: ${ANTHROPIC_API_KEY:}
+    model:   ${ANTHROPIC_MODEL:claude-haiku-4-5-20251001}

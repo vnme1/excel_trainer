@@ -16,6 +16,9 @@ import org.springframework.transaction.annotation.Transactional;
 import java.io.InputStream;
 import java.util.List;
 
+// ObjectMapper는 problems.json(ProblemDto 목록) 파싱에만 사용.
+// rawData 직렬화는 CellDataConverter가 담당하므로 toEntity()에서 사용하지 않는다.
+
 /**
  * 애플리케이션 시작 시 problems.json을 읽어 DB에 초기 데이터를 적재한다.
  * title 중복 체크로 재시작 시 중복 삽입을 방지한다.
@@ -59,12 +62,12 @@ public class DataInitializer implements ApplicationRunner {
                 inserted, dtos.size() - inserted);
     }
 
-    private Problem toEntity(ProblemDto dto) throws Exception {
+    private Problem toEntity(ProblemDto dto) {
         Problem p = new Problem();
         p.setTitle(dto.getTitle());
         p.setDescription(dto.getDescription());
-        // rawData List<Map> → JSON 문자열로 직렬화하여 TEXT 컬럼에 저장
-        p.setRawData(objectMapper.writeValueAsString(dto.getRawData()));
+        // rawData: CellDataConverter가 자동으로 JSON 직렬화하므로 직접 할당
+        p.setRawData(dto.getRawData());
         p.setCorrectFormula(dto.getCorrectFormula());
         // answerValue: Integer/Long/String 모두 String으로 통일
         p.setAnswerValue(String.valueOf(dto.getAnswerValue()));

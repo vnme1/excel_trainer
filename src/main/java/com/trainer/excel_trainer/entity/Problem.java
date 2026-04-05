@@ -1,9 +1,13 @@
 package com.trainer.excel_trainer.entity;
 
+import com.trainer.excel_trainer.entity.converter.CellDataConverter;
 import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
+
+import java.util.List;
+import java.util.Map;
 
 @Entity
 @Table(name = "problems")
@@ -22,9 +26,13 @@ public class Problem {
     @Column(nullable = false, columnDefinition = "TEXT")
     private String description;
 
-    /** rawData JSON 배열을 문자열로 직렬화하여 저장 */
+    /**
+     * 셀 데이터: CellDataConverter가 DB의 JSON 문자열을 자동으로 변환한다.
+     * 코드 어디에서도 objectMapper.readValue/writeValueAsString을 직접 호출하지 않는다.
+     */
+    @Convert(converter = CellDataConverter.class)
     @Column(nullable = false, columnDefinition = "TEXT")
-    private String rawData;
+    private List<Map<String, Object>> rawData;
 
     @Column(nullable = false)
     private String correctFormula;
